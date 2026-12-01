@@ -161,12 +161,12 @@ ARQUIVOS_MIRROR = {   # rota /arquivos/<nome> -> content-type (whitelist fechada
     # portatil + Tools (MultiMonitorTool, rotacao, DPI) + DiagVideo.
     "HBCD-PE-Chrome-v1.0.10.iso": "application/octet-stream",
     # Sparrow p/ cold wallet em WinPE limpo (ver winpe/sparrow-work/ e memoria
-    # sparrow-winpe-v1.md). v1.2 (1/12): cadeia de boot 24H2 ORIGINAL + ISO com
-    # UDF (genisoimage) — resolve o "CDBOOT: Couldn't find BOOTMGR" em BIOS sem
-    # trocar a cadeia (a legada do Hiren's quebrava o render do JavaFX: janela
-    # azul). v1.1 manteve: render sw no Sparrow.cfg + sparrow.bat com log.
-    "Sparrow-WinPE-v1.2.iso": "application/octet-stream",
-    "Sparrow-WinPE-v1.2.iso.sha256.txt": "text/plain",
+    # sparrow-winpe-v1.md). v1.3 (1/12): cadeia 24H2 + ISO com UDF (genisoimage,
+    # resolve o "CDBOOT: Couldn't find BOOTMGR" em BIOS) e lançador IDENTICO ao
+    # da v1.0 original (exe + JAVA_TOOL_OPTIONS) — as variantes bat/flags da
+    # v1.1/v1.2 coincidiram com tela azul em campo; dlls vcruntime conferidas.
+    "Sparrow-WinPE-v1.3.iso": "application/octet-stream",
+    "Sparrow-WinPE-v1.3.iso.sha256.txt": "text/plain",
 }
 ATUALIZACOES = {}     # nome -> {"espelho","atual"} quando o GitHub tem versão nova
 CHECAGEM = {"quando": 0.0, "erro": ""}
