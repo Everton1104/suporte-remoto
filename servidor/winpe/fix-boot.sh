@@ -2,6 +2,13 @@
 # fix-boot.sh <arvore-da-iso> — troca a cadeia de boot (etfsboot/efisys/bootmgr/
 # bcd/bootfix) pela cadeia legada (Win10/11-RE) guardada em boot-legado/.
 #
+# ⚠️ OBSOLETO PRA WIM 24H2 (descoberta de campo 01/12/2026, Sparrow v1.1):
+# com a cadeia legada o WinPE 24H2 sobe mas o JavaFX abre SEM RENDERIZAR
+# (janela azul) — o mesmo wim pela cadeia 24H2 original renderizava normal.
+# A correção CERTA do boot 24H2 é gravar a ISO com UDF (genisoimage -udf),
+# mantendo o esqueleto 24H2 inteiro (receita atual do sparrow-work/montar-iso.sh).
+# Este script fica como registro/laboratório — não usar em build de mídia 24H2.
+#
 # POR QUÊ (bug de 01/12/2026, ISOs Sparrow/BotBTC "CDBOOT: Couldn't find BOOTMGR"):
 # o esqueleto 24H2 (LTSC 2024) tem etfsboot.com/efisys.bin NOVOS que não acham o
 # BOOTMGR numa ISO gravada por xorriso/genisoimage — eles esperam a mídia exata
