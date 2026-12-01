@@ -160,6 +160,11 @@ ARQUIVOS_MIRROR = {   # rota /arquivos/<nome> -> content-type (whitelist fechada
     # (sem corte — corte quebra o pnputil = 1 saida de video) + Chrome
     # portatil + Tools (MultiMonitorTool, rotacao, DPI) + DiagVideo.
     "HBCD-PE-Chrome-v1.0.10.iso": "application/octet-stream",
+    # Sparrow p/ cold wallet em WinPE limpo (ver winpe/sparrow-work/ e memoria
+    # sparrow-winpe-v1.md). v1.0 regerada 1/12 com cadeia de boot legada:
+    # o esqueleto 24H2 dava "CDBOOT: Couldn't find BOOTMGR" (fix-boot.sh).
+    "Sparrow-WinPE-v1.0.iso": "application/octet-stream",
+    "Sparrow-WinPE-v1.0.iso.sha256.txt": "text/plain",
 }
 ATUALIZACOES = {}     # nome -> {"espelho","atual"} quando o GitHub tem versão nova
 CHECAGEM = {"quando": 0.0, "erro": ""}
