@@ -2,6 +2,8 @@
 work/
 # scratch dos builds derivados (botbtc, sparrow, hta) — centenas de arquivos
 *-work/
+# cadeia de boot legada extraída da ISO Hiren's (38MB, binários MS)
+boot-legado/
 # par de chaves do sshd do WinPE — segredo, não vai pro repositório
 chave-tecnico
 chave-tecnico.pub
