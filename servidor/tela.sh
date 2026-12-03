@@ -114,7 +114,11 @@ subir)
         # assinatura de spyware de tela) — exclusao deste arquivo, autorizada
         # pelo tecnico (dono da frota) em 29/10; em AV nao-Defender o cmdlet
         # nao existe e o erro e engolido
-        scp -q -P "$PORTA" -i "$CHAVE" $KHOST \
+        # OpenSSH do cliente novo (maratona, 02/12): scp com backend SFTP
+        # SOBRE arquivo existente entrega 0/1 bytes em silencio (tela.ps1 e
+        # mesa-svc.cmd truncados em campo) — protocolo legado -O chega
+        # inteiro no overwrite (Remove antes do scp piora: corrida zera)
+        scp -q -O -P "$PORTA" -i "$CHAVE" $KHOST \
             "$BASE/tela.ps1" "$USUARIO@localhost:C:/Users/Public/suporte-tela.ps1"
         $ATENDER -c "Add-MpPreference -ExclusionPath 'C:\Users\Public\suporte-tela.ps1' >\$null 2>&1; Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object {\$_.CommandLine -like '*suporte-tela.ps1*' -and \$_.ProcessId -ne \$PID} | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force } >\$null 2>&1; \$tr = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\Users\Public\suporte-tela.ps1'; schtasks /create /tn SuporteRemotoTela /tr \$tr /sc once /st 23:59 /it /ru Interactive /f >\$null 2>&1; if (\$LASTEXITCODE -ne 0) { schtasks /create /tn SuporteRemotoTela /tr \$tr /sc once /st 23:59 /it /f >\$null 2>&1 }; schtasks /run /tn SuporteRemotoTela" >/dev/null
     fi
