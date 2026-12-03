@@ -1656,7 +1656,7 @@ PAGINA_TERMINAL = """<!doctype html><meta charset=utf-8>
  #t .xterm-viewport{scrollbar-width:none}
  #t .xterm-viewport::-webkit-scrollbar{width:0;height:0}
  #t .xterm-viewport{overflow-y:scroll}
- body.claude #sb{bottom:60px}
+ body.claude #sb{bottom:var(--chb,100px)}
  #sb button{flex:0 0 auto;background:#222;border:0;color:#aaa;font-size:15px;
      line-height:1;padding:13px 0;cursor:pointer;touch-action:none}
  #sb button:active{background:#3c4257;color:#fff}
@@ -1666,22 +1666,27 @@ PAGINA_TERMINAL = """<!doctype html><meta charset=utf-8>
  #sbThumb.on{background:#5d6b96}
  /* caixa de mensagem do modo claude (modelo vscode): digitação local num
     input de verdade, linha inteira viaja atômica — sem sincronizar
-    letra a letra com o TUI pelo túnel */
- #chatbar{display:none;position:fixed;left:0;right:0;bottom:0;gap:8px;padding:8px 10px;
-          background:#1b1b1b;border-top:1px solid #333;align-items:center;z-index:5}
- body.claude #chatbar{display:flex}
- body.claude #t{inset:40px 46px 60px 0}
+    letra a letra com o TUI pelo túnel. Botões numa faixa ACIMA e o input
+    na linha de baixo ocupando a largura toda (no celular o campo vinha
+    espremido entre botão e botão). --chb é a altura real da barra, medida
+    no JS: o terminal e a sidebar lateral terminam onde ela começa */
+ #chatbar{display:none;position:fixed;left:0;right:0;bottom:0;padding:6px 8px;
+          background:#1b1b1b;border-top:1px solid #333;z-index:5}
+ body.claude #chatbar{display:flex;flex-direction:column;gap:6px}
+ body.claude #t{inset:40px 46px var(--chb,100px) 0}
  /* claude: a chatbar é a única entrada — esconde o textarea que o xterm cria
     para capturar teclado (no celular ele aparece como um 2º input) */
  body.claude .xterm-helper-textarea{display:none!important}
- #msg{flex:1;min-width:0;background:#111;border:1px solid #333;color:#eee;padding:10px;
-      border-radius:6px;font-size:15px}
- #enviarmsg{background:#2c8;border:0;border-radius:6px;padding:10px 16px;color:#041;
-            font-weight:600;cursor:pointer}
- #escbtn,#tabbtn,#enterbtn,#imgbtn{background:#333;color:#ccc;border:0;border-radius:6px;
-         padding:10px 12px;cursor:pointer}
- #imgbtn{font-size:15px;line-height:1;padding:10px 12px}
+ #chatbtns{display:flex;gap:6px;align-items:center}
+ #chatbtns button{flex:1 1 0;background:#333;color:#ccc;border:0;border-radius:6px;
+         padding:9px 0;cursor:pointer;font-size:13px;line-height:1;white-space:nowrap;
+         touch-action:none;user-select:none;-webkit-user-select:none}
+ #chatbtns button:active{background:#4a5182;color:#fff}
+ #imgbtn{font-size:15px}
  #imgbtn:disabled{opacity:.4;cursor:wait}
+ #enviarmsg{background:#2c8;color:#041;font-weight:600}
+ #msg{width:100%;box-sizing:border-box;background:#111;border:1px solid #333;color:#eee;
+      padding:10px;border-radius:6px;font-size:15px}
  /* modo seleção: TUIs de tela cheia (claude) capturam o mouse e o arrasto
     nunca vira seleção — sem mouse de jeito nenhum no celular. O toggle mata
     os pointer-events do xterm e devolve o texto (DOM real) pra seleção
@@ -1708,12 +1713,18 @@ PAGINA_TERMINAL = """<!doctype html><meta charset=utf-8>
 <div id=ret>⚡ carregando conversa… (conversa grande leva alguns segundos — não recarregue)</div>
 <div id=sb><button id=sbUp>▲</button><div id=sbTrack><div id=sbThumb></div></div>
  <button id=sbDn>▼</button></div>
-<div id=chatbar><button id=escbtn title="tecla Esc — interrompe o claude">esc</button>
- <button id=tabbtn title="tecla Tab — autocomplete do claude / navegação">tab</button>
- <button id=enterbtn title="tecla Enter direto no terminal — confirma prompt sem enviar mensagem">enter</button>
- <button id=imgbtn title="mandar print/imagem pro claude — ou cole com Ctrl+V, ou arraste a imagem aqui">📷</button>
+<div id=chatbar><div id=chatbtns>
+  <button id=escbtn title="tecla Esc — interrompe o claude">esc</button>
+  <button id=tabbtn title="tecla Tab — autocomplete do claude / navegação">tab</button>
+  <button id=enterbtn title="tecla Enter direto no terminal — confirma prompt sem enviar mensagem">enter</button>
+  <button id=upbtn title="seta ↑ — mensagem anterior do histórico / navega pra cima no menu">↑</button>
+  <button id=dnbtn title="seta ↓ — mensagem seguinte do histórico / navega pra baixo no menu">↓</button>
+  <button id=lfbtn title="seta ← — move o cursor pra trás / opção anterior">←</button>
+  <button id=rtbtn title="seta → — move o cursor pra frente / opção seguinte">→</button>
+  <button id=imgbtn title="mandar print/imagem pro claude — ou cole com Ctrl+V, ou arraste a imagem aqui">📷</button>
+  <button id=enviarmsg title="enviar a mensagem do campo">enviar</button>
+ </div>
  <input id=msg placeholder="mensagem para o claude — Enter envia" autocomplete=off>
- <button id=enviarmsg>enviar</button>
  <input type=file id=imginp accept="image/*" hidden></div>
 <script src=/xterm.js></script><script src=/xterm-fit.js></script>
 <script>
@@ -1867,6 +1878,24 @@ document.getElementById('msg').addEventListener('keydown',e=>{
 document.getElementById('escbtn').addEventListener('click',()=>{fila.push('\\x1b');bombear();});
 document.getElementById('tabbtn').addEventListener('click',()=>{fila.push('\\t');bombear();});
 document.getElementById('enterbtn').addEventListener('click',()=>{fila.push('\\r');bombear();});
+// setas: navegação (histórico de mensagens do claude, menus do TUI, histórico
+// do shell) direto no PTY. Toque = 1 seta; segurar repete (histórico longo)
+// — mesmo gesto dos ▲▼ da barra lateral, sem ser scroll
+function botaoTecla(el,seq){
+  let rep=null;
+  const parar=()=>{if(rep){clearInterval(rep);rep=null;}};
+  el.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    try{el.setPointerCapture(e.pointerId);}catch(_){}
+    fila.push(seq);bombear();
+    rep=setInterval(()=>{fila.push(seq);bombear();},160);
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,parar));
+}
+botaoTecla(document.getElementById('upbtn'),'\\x1b[A');
+botaoTecla(document.getElementById('dnbtn'),'\\x1b[B');
+botaoTecla(document.getElementById('rtbtn'),'\\x1b[C');
+botaoTecla(document.getElementById('lfbtn'),'\\x1b[D');
 // prints de tela pro claude: 📷 / Ctrl+V / arrastar → upload → a mensagem
 // cita o caminho salvo no servidor; o claude abre o arquivo com a
 // ferramenta Read e passa a "ver" a imagem. Reduz a no máx 1800px no
@@ -1931,6 +1960,18 @@ tEl.addEventListener('drop',e=>{e.preventDefault();
 term.onResize(({cols,rows})=>fetch('/painel/term/size?s='+s+'&cid='+encodeURIComponent(cid),
   {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cols,rows})}));
 window.addEventListener('resize',()=>fit.fit());
+// chatbar em 2 linhas: a altura real (pode quebrar em tela estreita) define
+// onde o terminal e a sidebar lateral terminam (--chb) — e o fit refaz a
+// geometria, avisando o PTY do novo tamanho
+if(modoClaude){
+  const chb=document.getElementById('chatbar');
+  const ajustarChb=()=>{
+    document.documentElement.style.setProperty('--chb',chb.offsetHeight+'px');
+    fit.fit();
+  };
+  if(window.ResizeObserver) new ResizeObserver(ajustarChb).observe(chb);
+  ajustarChb();
+}
 // teclado virtual (Android/iOS): o xterm não ganha foco sozinho — um toque
 // PARADO na área do terminal foca e abre o teclado (arrasto é scroll, não foco)
 const focar=()=>term.focus();
